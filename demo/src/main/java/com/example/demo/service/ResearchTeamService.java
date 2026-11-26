@@ -37,7 +37,7 @@ public class ResearchTeamService extends BaseService<ResearchTeam, Long> {
 
 
     @Transactional
-    public void changeCompetenceLevel(Long teamId, Long newCompetenceLevel) {
+    public void changeCompetenceLevel(Long teamId, Integer newCompetenceLevel) {
 
         ResearchTeam team = findResearchTeam(teamId);
 

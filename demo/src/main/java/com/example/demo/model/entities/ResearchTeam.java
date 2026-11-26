@@ -3,9 +3,6 @@ package com.example.demo.model.entities;
 import java.util.List;
 import com.example.demo.model.enums.ResearchType; 
 
-import io.hypersistence.utils.hibernate.type.array.ListArrayType;
-import org.hibernate.annotations.Type;
-
 import jakarta.persistence.*;
 
 @Entity 
@@ -17,11 +14,16 @@ public class ResearchTeam {
     @Column(name = "team_id")
     private Long teamId;
 
-    @Column(name = "compentence_level")
-    private Long competenceLevel;
+    @Column(name = "competence_level")
+    private Integer competenceLevel;
 
-    @Type(ListArrayType.class)
-    @Column(name = "research_affinities", columnDefinition = "research_t[]")
+    @ElementCollection(targetClass = ResearchType.class)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+        name = "research_team_specialties", 
+        joinColumns = @JoinColumn(name = "team_id")
+    )
+    @Column(name = "research_affinities")
     private List<ResearchType> researchAffinities;
 
     @Column(name = "site_id", nullable = false) 
@@ -29,7 +31,7 @@ public class ResearchTeam {
 
     public ResearchTeam() {}
 
-    public ResearchTeam(Long competenceLevel, List<ResearchType> researchAffinities, Long siteId) {
+    public ResearchTeam(Integer competenceLevel, List<ResearchType> researchAffinities, Long siteId) {
         this.competenceLevel = competenceLevel;
         this.researchAffinities = researchAffinities;
         this.siteId = siteId;
@@ -43,11 +45,11 @@ public class ResearchTeam {
         this.teamId = teamId;
     }
 
-    public Long getCompetenceLevel() {
+    public Integer getCompetenceLevel() {
         return competenceLevel;
     }
 
-    public void setCompetenceLevel(Long competenceLevel) {
+    public void setCompetenceLevel(Integer competenceLevel) {
         this.competenceLevel = competenceLevel;
     }
 

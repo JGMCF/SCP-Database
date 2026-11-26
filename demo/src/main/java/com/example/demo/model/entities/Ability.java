@@ -80,11 +80,11 @@ public class Ability {
         this.frequency = frequency;
     }
 
-    public CreatureType getAbilityType() {
+    public CreatureType getType() {
         return abilityType;
     }
 
-    public void setAbilityType(CreatureType abilityType) {
+    public void setType(CreatureType abilityType) {
         this.abilityType = abilityType;
     }
 

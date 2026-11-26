@@ -1,22 +1,24 @@
 package com.example.demo.service;
+import java.util.List;
 
 import com.example.demo.model.entities.Creature;
 import com.example.demo.model.enums.CreatureClass;
 import com.example.demo.model.enums.CreatureType;
 import com.example.demo.repository.CreatureRepository;
-import com.example.demo.repository.SiteRepository;
+import com.example.demo.specification.CreatureSpecs;
+import com.example.demo.exception.ResourceNotFoundException;
 
-import jakarta.transaction.Transactional;
-
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CreatureService extends BaseService<Creature, Long> {
 
     private final CreatureRepository creatureRepository;
 
-    public CreatureService(CreatureRepository creatureRepository, SiteRepository siteRepository) {
+    public CreatureService(CreatureRepository creatureRepository) {
         this.creatureRepository = creatureRepository;
     }
 
@@ -25,75 +27,77 @@ public class CreatureService extends BaseService<Creature, Long> {
         return creatureRepository;
     }
 
-     @Transactional 
+    // Criar criatura
+    @Transactional
+    public Creature createCreature(Creature creature) {
+        return creatureRepository.save(creature);
+    }
+
+    // Deleta uma criatura por ID
+    @Transactional
+    public void deleteCreature(Long creatureId) {
+
+        Creature creature = findCreature(creatureId);
+        creatureRepository.delete(creature);
+    }
+
+    // Buscar por ID
+    @Transactional(readOnly = true)
     public Creature findCreature(Long creatureId) {
-
-        Creature creature = creatureRepository.findById(creatureId)
-            .orElseThrow(() -> new RuntimeException("Criatura nao encontrada"));
-
-        return creature;
+        return creatureRepository.findById(creatureId)
+                .orElseThrow(() -> new ResourceNotFoundException("Criatura não encontrada com o ID: " + creatureId));
     }
 
-    @Transactional 
-    public void changeCreatureCodename(Long creatureId, String newCodename) {
+    // Busca por filtro
+   @Transactional(readOnly = true)
+    public List<Creature> filterCreatures(CreatureType type, CreatureClass creatureClass, Long siteId, Integer numberCode) {
 
-        Creature creature = findCreature(creatureId);
+        Specification<Creature> spec = Specification.unrestricted();
 
-        creature.setCreatureCodename(newCodename);
-        creatureRepository.save(creature);
+        if (type != null) {
+            spec = spec.and(CreatureSpecs.hasType(type));
+        }
+        if (creatureClass != null) {
+            spec = spec.and(CreatureSpecs.hasClass(creatureClass));
+        }
+        if (siteId != null) {
+            spec = spec.and(CreatureSpecs.hasSiteId(siteId));
+        }
+        if (numberCode != null) {
+            spec = spec.and(CreatureSpecs.hasNumberCode(numberCode));
+        }
+
+        return creatureRepository.findAll(spec);
     }
 
+    // Atualização parcial unificada (PATCH)
     @Transactional
-    public void changeContainedIn(Long creatureId, Long siteId) {
+    public Creature updateCreature(Long creatureId, Creature creatureDetails) {
 
         Creature creature = findCreature(creatureId);
 
-        creature.setContainedIn(siteId);
-        creatureRepository.save(creature);
-    }
+        if (creatureDetails.getCodename() != null) {
+            creature.setCodename(creatureDetails.getCodename());
+        }
+        if (creatureDetails.getNumberCode() != 0) {
+            creature.setNumberCode(creatureDetails.getNumberCode());
+        }
+        if (creatureDetails.getType() != null) {
+            creature.setType(creatureDetails.getType());
+        }
+        if (creatureDetails.getCreatureClass() != null) {
+            creature.setCreatureClass(creatureDetails.getCreatureClass());
+        }
+        if (creatureDetails.getAggressivenessLevel() != null) {
+            creature.setAggressivenessLevel(creatureDetails.getAggressivenessLevel());
+        }
+        if (creatureDetails.getDescription() != null) {
+            creature.setDescription(creatureDetails.getDescription());
+        }
+        if (creatureDetails.getContainedIn() != null) {
+            creature.setContainedIn(creatureDetails.getContainedIn());
+        }
 
-    @Transactional
-    public void changeCreatureType(Long creatureId, CreatureType newType) {
-
-        Creature creature = findCreature(creatureId);
-
-        creature.setCreatureType(newType);
-        creatureRepository.save(creature);
-    }
-
-    @Transactional
-    public void changeAggressivenessLevel(Long creatureId, Integer newLevel) {
-
-        Creature creature = findCreature(creatureId);
-
-        creature.setAggressivenessLevel(newLevel);
-        creatureRepository.save(creature);
-    }
-
-    @Transactional
-    public void changeCreatureClass(Long creatureId, CreatureClass newClass) {
-
-        Creature creature = findCreature(creatureId);
-
-        creature.setCreatureClass(newClass);
-        creatureRepository.save(creature);
-    }
-
-    @Transactional
-    public void changeName(Long creatureId, int newNumberCode) {
-
-        Creature creature = findCreature(creatureId);
-
-        creature.setNumberCode(newNumberCode);
-        creatureRepository.save(creature);
-    }
-
-    @Transactional
-    public void changeDescription(Long creatureId, String newDescription) {
-
-        Creature creature = findCreature(creatureId);
-        
-        creature.setDescription(newDescription);
-        creatureRepository.save(creature);
+        return creatureRepository.save(creature);
     }
 }

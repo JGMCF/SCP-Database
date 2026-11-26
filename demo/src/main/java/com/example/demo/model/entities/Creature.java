@@ -1,5 +1,8 @@
 package com.example.demo.model.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import com.example.demo.model.enums.CreatureClass;
 import com.example.demo.model.enums.CreatureType;
 import jakarta.persistence.*;
@@ -20,6 +23,7 @@ public class Creature {
     private Long containedIn;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "creature_type", columnDefinition = "creature_t")
     private CreatureType creatureType;
 
@@ -27,6 +31,7 @@ public class Creature {
     private Integer aggressivenessLevel;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "class", columnDefinition = "creature_class")
     private CreatureClass creatureClass;
 
@@ -48,19 +53,19 @@ public class Creature {
         this.description = description;
     }
 
-    public Long getCreatureId() {
+    public Long getId() {
         return creatureId;
     }
 
-    public void setCreatureId(Long creatureId) {
+    public void setId(Long creatureId) {
         this.creatureId = creatureId;
     }
 
-    public String getCreatureCodename() {
+    public String getCodename() {
         return creatureCodename;
     }
 
-    public void setCreatureCodename(String creatureCodename) {
+    public void setCodename(String creatureCodename) {
         this.creatureCodename = creatureCodename;
     }
 
@@ -72,11 +77,11 @@ public class Creature {
         this.containedIn = containedIn;
     }
 
-    public CreatureType getCreatureType() {
+    public CreatureType getType() {
         return creatureType;
     }
 
-    public void setCreatureType(CreatureType creatureType) {
+    public void setType(CreatureType creatureType) {
         this.creatureType = creatureType;
     }
 

@@ -3,9 +3,6 @@ package com.example.demo.model.entities;
 import java.util.List;
 import com.example.demo.model.enums.FieldOperationType; 
 
-import io.hypersistence.utils.hibernate.type.array.ListArrayType;
-import org.hibernate.annotations.Type;
-
 import jakarta.persistence.*;
 
 @Entity
@@ -17,11 +14,16 @@ public class Squad {
     @Column(name = "squad_id")
     private Long squadId;
 
-    @Column(name = "squad_code", length = 30, unique = true)
+    @Column(name = "squad_codename", length = 30, unique = true)
     private String squadCodename;
 
-    @Type(ListArrayType.class)
-    @Column(name = "specialties", columnDefinition = "field_operation_t[]")
+    @ElementCollection(targetClass = FieldOperationType.class)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+        name = "squad_field_operations", 
+        joinColumns = @JoinColumn(name = "squad_id")
+    )
+    @Column(name = "operation_type")
     private List<FieldOperationType> specialties;
 
     public Squad() {}

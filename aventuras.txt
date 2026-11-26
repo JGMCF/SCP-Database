@@ -1,4 +1,17 @@
 
+Ordem --------------
+
+Front
+Controller
+service
+Repository
+Banco.
+
+EH uma cadeia da onde um passa inoformacao para o outro
+
+
+
+
 
 Log de processos e problemas que encontrei ao longo do projeto
 
@@ -35,3 +48,5 @@ correta primeiro.
 KISS. Isso simplificou muitos problemas de desgin, como a mudanca de esquadrao de um commandante e de um agente
 
 funny story: os erros do java nao estavam aparecendo, eu fui so codando e codando tranquilo e quando eu fui arruumar, bam, mais de 100 erros pra consertar
+
+5 - Complicacoes ao traduzir os enums do banco para tipos em java, deve ter solucoes melhores para isso.

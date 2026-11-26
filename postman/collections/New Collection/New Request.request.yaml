@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080/api/creatures
+method: GET
+body:
+  type: json
+  content: |-
+    {
+      "creatureCodename": "The Sculpture",
+      "numberCode": 173,
+      "creatureType": "physical",
+      "aggressivenessLevel": 9,
+      "creatureClass": "keter",
+      "description": "Cannot move while direct line of sight is being maintained."
+    }
+order: 1000

@@ -1,9 +1,8 @@
 package com.example.demo.model.entities;
 
 import java.util.List;
+
 import com.example.demo.model.enums.ResearchType;
-import io.hypersistence.utils.hibernate.type.array.ListArrayType;
-import org.hibernate.annotations.Type;
 import jakarta.persistence.*;
 
 @Entity
@@ -14,8 +13,14 @@ public class Researcher extends Employee {
     @Column(name = "member_of", nullable = false)
     private Long memberOf;
 
-    @Type(ListArrayType.class)
-    @Column(name = "specialty", columnDefinition = "research_t[]")
+
+    @ElementCollection(targetClass = ResearchType.class)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+        name = "research_specialties", 
+        joinColumns = @JoinColumn(name = "employee_id")
+    )
+    @Column(name = "specialty")
     private List<ResearchType> specialty;
 
     public Researcher() {}
